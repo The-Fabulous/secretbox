@@ -1813,3 +1813,90 @@ th[aria-sort="descending"] .sort-arrow {
   .menu-reveal { animation: none; }
   .view-tab-indicator { transition: none; }
 }
+
+/* ===== Карта филиалов ===== */
+
+.map-layout {
+  display: grid;
+  grid-template-columns: 250px minmax(0, 1fr);
+  overflow: hidden;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 13px;
+}
+
+.branch-list {
+  max-height: 520px;
+  padding: 19px 12px;
+  overflow-y: auto;
+  background: #fbf8f2;
+  border-right: 1px solid var(--line);
+}
+
+.branch-link {
+  display: block;
+  padding: 9px;
+  color: var(--ink);
+  border-radius: 9px;
+  text-decoration: none;
+}
+
+.branch-link:hover { background: #f4eee5; }
+.branch-link strong { display: block; font-size: 12px; }
+.branch-link small { color: #969087; font-size: 11px; }
+.branch-map { height: 520px; min-width: 0; }
+
+.map-marker {
+  position: relative;
+  display: block;
+  padding-bottom: 7px;
+  text-decoration: none;
+}
+
+.map-pin {
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  color: #fffaf3;
+  background: var(--coffee);
+  border: 2px solid #fff;
+  border-radius: 50% 50% 50% 4px;
+  box-shadow: 0 3px 8px rgba(46, 40, 34, 0.35);
+  font-family: var(--serif);
+  font-weight: 700;
+  transform: rotate(-45deg);
+}
+
+.map-pin > span { transform: rotate(45deg); }
+
+.map-tip {
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  width: max-content;
+  max-width: 210px;
+  padding: 7px 10px;
+  display: none;
+  color: var(--muted);
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  font-size: 11px;
+  transform: translateX(-50%);
+}
+
+.map-tip strong { display: block; color: var(--ink); }
+.map-marker:hover .map-tip,
+.map-marker:focus-visible .map-tip { display: block; }
+.map-marker:hover, .map-marker:focus-visible { z-index: 2; }
+.branch-link:focus-visible,
+.map-marker:focus-visible { outline: 3px solid rgba(177, 103, 71, 0.5); }
+a.button { text-decoration: none; }
+.branch-heading { margin-top: 22px; }
+
+@media (max-width: 640px) {
+  .map-layout { grid-template-columns: 1fr; }
+  .branch-map { height: 380px; order: -1; }
+  .branch-list { max-height: 260px; border-right: 0; border-top: 1px solid var(--line); }
+}

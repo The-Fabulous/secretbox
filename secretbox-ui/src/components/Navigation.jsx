@@ -23,6 +23,9 @@ export default function Navigation({ activeView, setActiveView, setAnalyticsLoad
       <button aria-current={activeView === 'catalog' ? 'page' : undefined} className={activeView === 'catalog' ? 'view-tab active' : 'view-tab'} onClick={() => setActiveView('catalog')}>
         <span aria-hidden="true">▤</span> Cafe menus
       </button>
+      <button aria-current={activeView === 'map' ? 'page' : undefined} className={activeView === 'map' ? 'view-tab active' : 'view-tab'} onClick={() => setActiveView('map')}>
+        <span aria-hidden="true">⌖</span> Map
+      </button>
       <button aria-current={activeView === 'analytics' ? 'page' : undefined} className={activeView === 'analytics' ? 'view-tab active' : 'view-tab'} onClick={() => {
         if (activeView !== 'analytics') setAnalyticsLoading(true);
         setAnalyticsError('');

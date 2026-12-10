@@ -1,4 +1,7 @@
+import { lazy, Suspense, useState } from 'react';
 import useWorkspace from './hooks/useWorkspace';
+import useBranchRoute from './hooks/useBranchRoute';
+import { BRANCHES, CITIES } from './data/branches';
 import Topbar from './components/Topbar';
 import Overview from './components/Overview';
 import Navigation from './components/Navigation';
@@ -7,11 +10,33 @@ import AuthPage from './pages/AuthPage';
 import CatalogPage from './pages/CatalogPage';
 import AnalyticsPage from './pages/AnalyticsPage';
 import ChatPage from './pages/ChatPage';
+import BranchPage from './pages/BranchPage';
 import './App.css';
+
+// OpenLayers большой, поэтому грузим карту только при открытии вкладки.
+const MapPage = lazy(() => import('./pages/MapPage'));
 
 export default function App() {
   const workspace = useWorkspace();
+  const branchId = useBranchRoute();
+  const [mapCity, setMapCity] = useState(CITIES[0].id);
   if (!workspace.token && !workspace.isGuest) return <AuthPage {...workspace} />;
+
+  if (branchId) {
+    const branch = BRANCHES.find((entry) => entry.id === branchId);
+    const showMap = () => {
+      if (branch) setMapCity(branch.city);
+      workspace.setActiveView('map');
+    };
+    return (
+      <div className="app-shell">
+        <Topbar {...workspace} />
+        <main className="dashboard">
+          <BranchPage branch={branch} onBack={showMap} />
+        </main>
+      </div>
+    );
+  }
 
   return (
     <div className="app-shell">
@@ -21,10 +46,15 @@ export default function App() {
         <Overview {...workspace} />
         <Navigation {...workspace} />
         <div className="view-stage">
-          <SlideTransition transitionKey={workspace.activeView} index={['catalog', 'analytics', 'chat'].indexOf(workspace.activeView)}>
+          <SlideTransition transitionKey={workspace.activeView} index={['catalog', 'map', 'analytics', 'chat'].indexOf(workspace.activeView)}>
             {workspace.activeView === 'catalog' && <CatalogPage {...workspace} />}
             {workspace.activeView === 'analytics' && <AnalyticsPage {...workspace} />}
             {workspace.activeView === 'chat' && <ChatPage {...workspace} />}
+            {workspace.activeView === 'map' && (
+              <Suspense fallback={<div className="loading-state"><span className="spinner" /> Loading map...</div>}>
+                <MapPage shops={workspace.shops} mapCity={mapCity} setMapCity={setMapCity} />
+              </Suspense>
+            )}
           </SlideTransition>
         </div>
         <footer className="footer"><span>secretbox<span className="brand-period">.</span></span><span>Made for the love of a good cup.</span></footer>

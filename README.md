@@ -31,6 +31,10 @@ Host and port can be configured with `--host` / `--port` or the `HOST` / `PORT` 
 python start.py --host 0.0.0.0 --port 8000
 ```
 
+## Cafe map
+
+The **Map** tab shows cafe branches on an [OpenLayers](https://openlayers.org/) map with OpenStreetMap tiles. A marker or list entry opens the branch page (`#/branch/<id>`). Branches live in `secretbox-ui/src/data/branches.js`; the list is incomplete and the addresses and coordinates still need checking. After pulling this change, run `npm ci` in `secretbox-ui` once if `node_modules` already exists.
+
 ## JSON menu storage
 
 Each cafe has one UTF-8 JSON file in `objects/`, for example `Slon_menu.json`:
