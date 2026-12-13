@@ -19,19 +19,21 @@ export default function MapPage({ shops, mapCity, setMapCity }) {
           <p className="panel-description">Pick a marker or an address to open the branch page.</p>
         </div>
       </div>
-      <div className="category-bar" role="group" aria-label="City">
-        {CITIES.map((city) => (
-          <button
-            type="button"
-            key={city.id}
-            className={mapCity === city.id ? 'category-chip active' : 'category-chip'}
-            aria-pressed={mapCity === city.id}
-            onClick={() => setMapCity(city.id)}
-          >
-            {city.label}
-          </button>
-        ))}
-      </div>
+      {CITIES.length > 1 && (
+        <div className="category-bar" role="group" aria-label="City">
+          {CITIES.map((city) => (
+            <button
+              type="button"
+              key={city.id}
+              className={mapCity === city.id ? 'category-chip active' : 'category-chip'}
+              aria-pressed={mapCity === city.id}
+              onClick={() => setMapCity(city.id)}
+            >
+              {city.label}
+            </button>
+          ))}
+        </div>
+      )}
       <div className="map-layout">
         <aside className="branch-list">
           <p className="section-label">BRANCHES <span>{branches.length}</span></p>
