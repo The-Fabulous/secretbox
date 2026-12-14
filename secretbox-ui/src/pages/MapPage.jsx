@@ -1,12 +1,13 @@
 import { useMemo } from 'react';
 import BranchMap from '../components/BranchMap';
-import { BRANCHES, CITIES } from '../data/branches';
+import { cityLabel } from '../hooks/useBranches';
 
-export default function MapPage({ shops, mapCity, setMapCity }) {
+export default function MapPage({ shops, branches: allBranches, mapCity, setMapCity }) {
+  const cities = useMemo(() => [...new Set(allBranches.map((branch) => branch.city))], [allBranches]);
   // Показываем только кофейни, которые есть на сайте.
   const branches = useMemo(
-    () => BRANCHES.filter((branch) => branch.city === mapCity && shops.includes(branch.shop)),
-    [shops, mapCity],
+    () => allBranches.filter((branch) => branch.city === mapCity && shops.includes(branch.shop)),
+    [allBranches, shops, mapCity],
   );
   const missing = shops.filter((shop) => !branches.some((branch) => branch.shop === shop));
 
@@ -19,17 +20,17 @@ export default function MapPage({ shops, mapCity, setMapCity }) {
           <p className="panel-description">Pick a marker or an address to open the branch page.</p>
         </div>
       </div>
-      {CITIES.length > 1 && (
+      {cities.length > 1 && (
         <div className="category-bar" role="group" aria-label="City">
-          {CITIES.map((city) => (
+          {cities.map((city) => (
             <button
               type="button"
-              key={city.id}
-              className={mapCity === city.id ? 'category-chip active' : 'category-chip'}
-              aria-pressed={mapCity === city.id}
-              onClick={() => setMapCity(city.id)}
+              key={city}
+              className={mapCity === city ? 'category-chip active' : 'category-chip'}
+              aria-pressed={mapCity === city}
+              onClick={() => setMapCity(city)}
             >
-              {city.label}
+              {cityLabel(city)}
             </button>
           ))}
         </div>

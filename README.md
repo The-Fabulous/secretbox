@@ -33,7 +33,18 @@ python start.py --host 0.0.0.0 --port 8000
 
 ## Cafe map
 
-The **Map** tab shows cafe branches on an [OpenLayers](https://openlayers.org/) map with OpenStreetMap tiles. A marker or list entry opens the branch page (`#/branch/<id>`). Branches live in `secretbox-ui/src/data/branches.js`; the list is incomplete and the addresses and coordinates still need checking. After pulling this change, run `npm ci` in `secretbox-ui` once if `node_modules` already exists.
+The **Map** tab shows cafe branches on an [OpenLayers](https://openlayers.org/) map with OpenStreetMap tiles. All branches are drawn in **one vector layer**; a point (or a list entry) opens the branch page (`#/branch/<id>`).
+
+Branches are stored in the SQLite table `branches` (`id, shop, city, address, lat, lon`) and served as GeoJSON by the public endpoint `GET /api/branches` (optional `?city=`). On startup the server adds any branch from `backend/branches_seed.json` that is missing from the table; rows you edit in the database are kept. The same JSON file is bundled into the site as a fallback, so guest mode and a sleeping server still show the map.
+
+To add or update branches in bulk, prepare a JSON list like the seed file and run from the repository folder:
+
+```bash
+python import_branches.py my_branches.json             # adds new ids, keeps existing rows
+python import_branches.py my_branches.json --overwrite # also replaces rows with the same id
+```
+
+There is deliberately no public write endpoint. On hosts with a temporary disk (Render free tier) the database is recreated on restart and only the seed file is restored, so use a persistent database for edits that must survive. After pulling this change, run `npm ci` in `secretbox-ui` once if `node_modules` already exists.
 
 ## JSON menu storage
 

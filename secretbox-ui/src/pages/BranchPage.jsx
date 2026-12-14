@@ -1,9 +1,7 @@
-import { CITIES } from '../data/branches';
+import { cityLabel } from '../hooks/useBranches';
 
 // Пока пустая личная страница филиала.
 export default function BranchPage({ branch, onBack }) {
-  const city = CITIES.find((entry) => entry.id === branch?.city);
-
   return (
     <section className="content-panel">
       <a className="button button-quiet" href="#/" onClick={onBack}>← Back to map</a>
@@ -11,7 +9,7 @@ export default function BranchPage({ branch, onBack }) {
         <>
           <div className="panel-heading branch-heading">
             <div>
-              <p className="eyebrow">{city?.label.toUpperCase()}</p>
+              <p className="eyebrow">{branch.city && cityLabel(branch.city).toUpperCase()}</p>
               <h2>{branch.shop}</h2>
               <p className="panel-description">{branch.address}</p>
             </div>

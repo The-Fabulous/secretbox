@@ -6,7 +6,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import RedirectResponse
 from fastapi.staticfiles import StaticFiles
 
-from backend import analytics, auth, chat, menus
+from backend import analytics, auth, branches, chat, menus
 from backend.config import CORS_ORIGINS, FRONTEND_DIST
 from backend.database import init_db
 
@@ -25,7 +25,7 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
-for router in (auth.router, chat.router, menus.router, analytics.router):
+for router in (auth.router, chat.router, menus.router, analytics.router, branches.router):
     app.include_router(router)
 
 

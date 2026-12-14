@@ -39,3 +39,19 @@ def init_db():
                 )
                 """
             )
+            conn.execute(
+                """
+                CREATE TABLE IF NOT EXISTS branches (
+                    id TEXT PRIMARY KEY,
+                    shop TEXT NOT NULL,
+                    city TEXT NOT NULL,
+                    address TEXT NOT NULL,
+                    lat REAL NOT NULL,
+                    lon REAL NOT NULL
+                )
+                """
+            )
+    # Импорт подключаем здесь, чтобы не было циклической зависимости.
+    from .branches import seed_branches
+
+    seed_branches()

@@ -7,6 +7,7 @@ DATA_DIR = Path(os.environ.get("SECRETBOX_DATA_DIR", BASE_DIR / "objects"))
 DB_FILE = Path(os.environ.get("SECRETBOX_DB_FILE", BASE_DIR / "users.db"))
 SECRET_KEY = os.environ.get("SECRET_KEY", "dev-secretbox-local-key-change-before-deployment")
 ALGORITHM = "HS256"
+BRANCHES_SEED = BASE_DIR / "backend" / "branches_seed.json"
 FRONTEND_DIST = BASE_DIR / "secretbox-ui" / "dist"
 CORS_ORIGINS = os.environ.get(
     "CORS_ORIGINS",
