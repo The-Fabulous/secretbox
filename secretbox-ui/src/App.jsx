@@ -1,7 +1,7 @@
 import { lazy, Suspense, useState } from 'react';
 import useWorkspace from './hooks/useWorkspace';
 import useBranchRoute from './hooks/useBranchRoute';
-import { BRANCHES, CITIES } from './data/branches';
+import useBranches from './hooks/useBranches';
 import Topbar from './components/Topbar';
 import Overview from './components/Overview';
 import Navigation from './components/Navigation';
@@ -19,11 +19,12 @@ const MapPage = lazy(() => import('./pages/MapPage'));
 export default function App() {
   const workspace = useWorkspace();
   const branchId = useBranchRoute();
-  const [mapCity, setMapCity] = useState(CITIES[0].id);
+  const branches = useBranches();
+  const [mapCity, setMapCity] = useState('astana');
   if (!workspace.token && !workspace.isGuest) return <AuthPage {...workspace} />;
 
   if (branchId) {
-    const branch = BRANCHES.find((entry) => entry.id === branchId);
+    const branch = branches.find((entry) => entry.id === branchId);
     const showMap = () => {
       if (branch) setMapCity(branch.city);
       workspace.setActiveView('map');
@@ -52,7 +53,7 @@ export default function App() {
             {workspace.activeView === 'chat' && <ChatPage {...workspace} />}
             {workspace.activeView === 'map' && (
               <Suspense fallback={<div className="loading-state"><span className="spinner" /> Loading map...</div>}>
-                <MapPage shops={workspace.shops} mapCity={mapCity} setMapCity={setMapCity} />
+                <MapPage branches={branches} shops={workspace.shops} mapCity={mapCity} setMapCity={setMapCity} />
               </Suspense>
             )}
           </SlideTransition>
