@@ -38,3 +38,14 @@ class MenuDocument(MenuUpdate):
     model_config = ConfigDict(extra="forbid")
 
     currency: Literal["KZT"] = "KZT"
+
+
+class BranchCreate(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    shop: str = Field(min_length=1, max_length=60)
+    address: str = Field(min_length=3, max_length=200)
+    city: str = Field(default="astana", pattern=r"^[a-z0-9-]+$", max_length=40)
+    id: str | None = Field(default=None, pattern=r"^[a-z0-9-]+$", max_length=60)
+    lat: float | None = Field(default=None, ge=-90, le=90)
+    lon: float | None = Field(default=None, ge=-180, le=180)

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { api } from '../api';
 import seed from '../../../backend/branches_seed.json';
 
@@ -19,7 +19,7 @@ export const cityLabel = (id) => CITY_LABELS[id] || id;
 export default function useBranches() {
   const [branches, setBranches] = useState(seed);
 
-  useEffect(() => {
+  const reload = useCallback(() => {
     let cancelled = false;
     api.get('/api/branches', { timeout: 8000 })
       .then(({ data }) => {
@@ -30,5 +30,7 @@ export default function useBranches() {
     return () => { cancelled = true; };
   }, []);
 
-  return branches;
+  useEffect(() => reload(), [reload]);
+
+  return { branches, reload };
 }

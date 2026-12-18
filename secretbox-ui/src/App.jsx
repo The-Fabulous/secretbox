@@ -19,7 +19,7 @@ const MapPage = lazy(() => import('./pages/MapPage'));
 export default function App() {
   const workspace = useWorkspace();
   const branchId = useBranchRoute();
-  const branches = useBranches();
+  const { branches, reload: reloadBranches } = useBranches();
   const [mapCity, setMapCity] = useState('astana');
   if (!workspace.token && !workspace.isGuest) return <AuthPage {...workspace} />;
 
@@ -53,7 +53,7 @@ export default function App() {
             {workspace.activeView === 'chat' && <ChatPage {...workspace} />}
             {workspace.activeView === 'map' && (
               <Suspense fallback={<div className="loading-state"><span className="spinner" /> Loading map...</div>}>
-                <MapPage branches={branches} shops={workspace.shops} mapCity={mapCity} setMapCity={setMapCity} />
+                <MapPage branches={branches} shops={workspace.shops} mapCity={mapCity} setMapCity={setMapCity} token={workspace.token} reloadBranches={reloadBranches} />
               </Suspense>
             )}
           </SlideTransition>

@@ -116,8 +116,8 @@
     "shop": "Espressoday",
     "city": "astana",
     "address": "пр. Кабанбай батыра, 9/4",
-    "lat": 51.14498,
-    "lon": 71.42107
+    "lat": 51.1418098,
+    "lon": 71.4159394
   },
   {
     "id": "espressoday-qabanbay-41b",
@@ -198,5 +198,149 @@
     "address": "шоссе Коргалжын, 13/3 (3 этаж)",
     "lat": 51.14718,
     "lon": 71.381
+  },
+  {
+    "id": "zebra-zhk-triumfalnyy-kabanbay-batyra-13",
+    "shop": "Zebra",
+    "city": "astana",
+    "address": "ЖК Триумфальный, пр. Кабанбай Батыра, 13",
+    "lat": 51.1382273,
+    "lon": 71.4149111
+  },
+  {
+    "id": "zebra-mangilik-el-19",
+    "shop": "Zebra",
+    "city": "astana",
+    "address": "пр. Мангилик Ел, 19",
+    "lat": 51.1136994,
+    "lon": 71.4317453
+  },
+  {
+    "id": "master-turan-37a",
+    "shop": "Master",
+    "city": "astana",
+    "address": "пр. Туран, 37А",
+    "lat": 51.1312761,
+    "lon": 71.4069621
+  },
+  {
+    "id": "espressoday-azilhana-nurshayykova-6",
+    "shop": "Espressoday",
+    "city": "astana",
+    "address": "ул. Нуршаихова, 6",
+    "lat": 51.1293831,
+    "lon": 71.3630359
+  },
+  {
+    "id": "espressoday-turan-41a",
+    "shop": "Espressoday",
+    "city": "astana",
+    "address": "пр. Туран, 41А",
+    "lat": 51.125631,
+    "lon": 71.4031114
+  },
+  {
+    "id": "ayu-zhens-37",
+    "shop": "Ayu",
+    "city": "astana",
+    "address": "пр. Женис, 37",
+    "lat": 51.1763164,
+    "lon": 71.4106098
+  },
+  {
+    "id": "master-turan-2-4",
+    "shop": "Master",
+    "city": "astana",
+    "address": "пр. Туран, 2/4 (Лыжероллерная трасса)",
+    "lat": 51.1539515,
+    "lon": 71.4134848
+  },
+  {
+    "id": "master-kenesary-22",
+    "shop": "Master",
+    "city": "astana",
+    "address": "ул. Кенесары, 22",
+    "lat": 51.1636673,
+    "lon": 71.4170854
+  },
+  {
+    "id": "zebra-mukhamedkhanova-4ka",
+    "shop": "Zebra",
+    "city": "astana",
+    "address": "ул. Кайыма Мухамедханова, 4 кА",
+    "lat": 51.1376181,
+    "lon": 71.4006584
+  },
+  {
+    "id": "espressoday-narikbaeva-2",
+    "shop": "Espressoday",
+    "city": "astana",
+    "address": "ул. Максута Нарикбаева, 2",
+    "lat": 51.1398,
+    "lon": 71.3926138
+  },
+  {
+    "id": "zebra-turan-karaotkel",
+    "shop": "Zebra",
+    "city": "astana",
+    "address": "пр. Туран, район Караоткель-2",
+    "lat": 51.1526892,
+    "lon": 71.4130256
+  },
+  {
+    "id": "master-mukhamedkhanova-6a",
+    "shop": "Master",
+    "city": "astana",
+    "address": "ул. Кайыма Мухамедханова, 6А",
+    "lat": 51.1394472,
+    "lon": 71.3893665
+  },
+  {
+    "id": "zebra-respublika-7",
+    "shop": "Zebra",
+    "city": "astana",
+    "address": "пр. Республики, 7",
+    "lat": 51.1601864,
+    "lon": 71.4284463
+  },
+  {
+    "id": "espressoday-respublika-23",
+    "shop": "Espressoday",
+    "city": "astana",
+    "address": "пр. Республики, 23",
+    "lat": 51.1642901,
+    "lon": 71.4272511
+  },
+  {
+    "id": "master-mangilik-el-37",
+    "shop": "Master",
+    "city": "astana",
+    "address": "пр. Мангилик Ел, 37",
+    "lat": 51.1034667,
+    "lon": 71.4291709
+  },
+  {
+    "id": "master-koshkarbaev-10",
+    "shop": "Master",
+    "city": "astana",
+    "address": "пр. Рахимжана Кошкарбаева, 10",
+    "lat": 51.1261684,
+    "lon": 71.4691519
+  },
+  {
+    "id": "zebra-imanova-3",
+    "shop": "Zebra",
+    "city": "astana",
+    "address": "ул. Амангельды Иманова, 3",
+    "lat": 51.1633217,
+    "lon": 71.4308055
+  },
+  {
+    "id": "zebra-tauelsizdik-32",
+    "shop": "Zebra",
+    "city": "astana",
+    "address": "пр. Тауелсиздик, 32",
+    "lat": 51.1409965,
+    "lon": 71.4647017
   }
 ]
