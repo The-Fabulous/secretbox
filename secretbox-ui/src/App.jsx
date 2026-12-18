@@ -33,7 +33,7 @@ export default function App() {
       <div className="app-shell">
         <Topbar {...workspace} />
         <main className="dashboard">
-          <BranchPage branch={branch} onBack={showMap} />
+          <BranchPage branch={branch} onBack={showMap} token={workspace.token} isGuest={workspace.isGuest} />
         </main>
       </div>
     );

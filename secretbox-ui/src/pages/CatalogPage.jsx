@@ -115,7 +115,7 @@ export default function CatalogPage({ shops, selectedShop, setMenuLoading, setMe
                     return (
                       <tr key={`${item.name}-${item.size_ml}-${index}`}>
                         <td><span className="drink-dot" style={{ background: itemCategory.color }} />{item.name}</td>
-                        <td className="col-category"><span className="category-tag" style={{ '--chip-color': itemCategory.color }}>{itemCategory.label}</span></td>
+                        <td className="col-category"><span className="category-tag" style={{ '--chip-color': itemCategory.color, '--chip-bg': itemCategory.bg }}>{itemCategory.label}</span></td>
                         <td>{item.size_ml ? <span className="volume-pill">{item.size_ml} ml</span> : <span className="volume-missing">Not listed</span>}</td>
                         <td className="price-cell">{Number(item.price).toLocaleString()} <span>₸</span></td>
                       </tr>

@@ -1738,8 +1738,8 @@ button {
   --chip-color: #9a9288;
   padding: 3px 9px;
   display: inline-block;
-  color: var(--chip-color);
-  background: color-mix(in srgb, var(--chip-color) 13%, white);
+  color: #46372c;
+  background: var(--chip-bg, #f2f1f0);
   border-radius: 999px;
   font-size: 11px;
   font-weight: 650;
