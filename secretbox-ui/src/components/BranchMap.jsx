@@ -14,13 +14,14 @@ import { Circle as CircleStyle, Fill, Stroke, Style, Text } from 'ol/style.js';
 import { boundingExtent } from 'ol/extent.js';
 import { fromLonLat } from 'ol/proj.js';
 import { shopColor, withAlpha } from '../shopColors';
+import { branchMenuUrl } from '../utils/branchMenuUrl';
 import 'ol/ol.css';
 
 const styleCache = new Map();
 
 function pinStyles(feature) {
   const shop = String(feature.get('shop'));
-  const hover = Boolean(feature.get('hover'));
+  const hover = Boolean(feature.get('hover') || feature.get('selected'));
   const key = `${shop}|${hover}`;
   if (!styleCache.has(key)) {
     const color = shopColor(shop);
@@ -68,7 +69,13 @@ export default function BranchMap({ branches }) {
 
     const tip = document.createElement('div');
     tip.className = 'map-tip';
-    const tipOverlay = new Overlay({ element: tip, offset: [0, -26], positioning: 'bottom-center' });
+    const tipOverlay = new Overlay({ element: tip, offset: [0, -26], positioning: 'bottom-center', stopEvent: false });
+    const popup = document.createElement('div');
+    popup.className = 'map-branch-popup';
+    popup.setAttribute('role', 'group');
+    const popupOverlay = new Overlay({
+      element: popup, offset: [0, -23], positioning: 'bottom-center', autoPan: { margin: 16 },
+    });
 
     const map = new OlMap({
       target: target.current,
@@ -76,7 +83,7 @@ export default function BranchMap({ branches }) {
         new TileLayer({ source: new OSM(), className: 'map-tiles' }),
         new VectorLayer({ source, style: pinStyles }),
       ],
-      overlays: [tipOverlay],
+      overlays: [tipOverlay, popupOverlay],
       controls: defaultControls().extend([new ScaleLine({ units: 'metric', bar: false })]),
       view: new View({
         center: fromLonLat([branches[0].lon, branches[0].lat]),
@@ -86,7 +93,8 @@ export default function BranchMap({ branches }) {
       }),
     });
 
-    const hit = (pixel) => map.forEachFeatureAtPixel(pixel, (feature) => feature);
+    const hit = (pixel) => map.forEachFeatureAtPixel(pixel, (feature) => feature, { hitTolerance: 4 });
+    let selected = null;
     let hovered = null;
     const setHover = (feature) => {
       if (hovered === feature) return;
@@ -99,7 +107,7 @@ export default function BranchMap({ branches }) {
       const feature = event.dragging ? undefined : hit(event.pixel);
       map.getTargetElement().style.cursor = feature ? 'pointer' : '';
       setHover(feature);
-      if (!feature) { tipOverlay.setPosition(undefined); return; }
+      if (!feature || selected) { tipOverlay.setPosition(undefined); return; }
       const row = document.createElement('span');
       row.className = 'map-tip-shop';
       const dot = document.createElement('i');
@@ -114,9 +122,71 @@ export default function BranchMap({ branches }) {
       tip.replaceChildren(row, address);
       tipOverlay.setPosition(feature.getGeometry().getCoordinates());
     });
-    map.on('click', (event) => {
+    const ru = navigator.language.toLowerCase().startsWith('ru');
+    const copy = ru
+      ? { question: 'Перейти к меню филиала?', menu: 'Перейти в меню', details: 'Карточка филиала', close: 'Закрыть' }
+      : { question: 'Open this branch’s menu?', menu: 'Open menu', details: 'Branch details', close: 'Close' };
+
+    function closePopup(returnFocus = false) {
+      if (selected) selected.set('selected', false);
+      selected = null;
+      popupOverlay.setPosition(undefined);
+      if (returnFocus) map.getTargetElement()?.focus({ preventScroll: true });
+    }
+
+    function text(tag, className, value) {
+      const element = document.createElement(tag);
+      element.className = className;
+      element.textContent = value;
+      return element;
+    }
+
+    function showPopup(feature) {
+      if (selected) selected.set('selected', false);
+      selected = feature;
+      feature.set('selected', true);
+      tipOverlay.setPosition(undefined);
+      const id = String(feature.getId());
+      const shop = feature.get('shop');
+      const link = branchMenuUrl({ shop, id });
+      const close = text('button', 'map-branch-close', '×');
+      close.type = 'button';
+      close.setAttribute('aria-label', copy.close);
+      close.addEventListener('click', () => closePopup(true));
+      const name = text('strong', 'map-branch-name', shop);
+      const address = text('p', 'map-branch-address', feature.get('address'));
+      const details = text('a', 'button button-quiet', copy.details);
+      details.href = `#/branch/${encodeURIComponent(id)}`;
+      const actions = document.createElement('div');
+      actions.className = 'map-branch-actions';
+      let focusTarget = details;
+      popup.setAttribute('aria-label', link ? copy.question : shop);
+      popup.replaceChildren(close, name, address);
+      if (link) {
+        popup.append(text('p', 'map-branch-question', copy.question));
+        const menu = text('a', 'button button-primary', copy.menu);
+        menu.href = link;
+        actions.append(menu);
+        focusTarget = menu;
+      }
+      actions.append(details);
+      popup.append(actions);
+      popupOverlay.setPosition(feature.getGeometry().getCoordinates());
+      focusTarget.focus({ preventScroll: true });
+    }
+
+    function onKeyDown(event) {
+      if (event.key === 'Escape' && selected) {
+        event.preventDefault();
+        closePopup(true);
+      }
+    }
+    const element = map.getTargetElement();
+    element.addEventListener('keydown', onKeyDown);
+    map.on('singleclick', (event) => {
       const feature = hit(event.pixel);
-      if (feature) window.location.hash = `#/branch/${feature.getId()}`;
+      if (feature) showPopup(feature);
+      else closePopup();
     });
 
     map.updateSize();
@@ -124,8 +194,8 @@ export default function BranchMap({ branches }) {
       padding: [70, 55, 50, 55],
       maxZoom: 14,
     });
-    return () => map.setTarget(undefined);
+    return () => { element.removeEventListener('keydown', onKeyDown); map.dispose(); };
   }, [branches]);
 
-  return <div ref={target} className="branch-map" role="region" aria-label="Map of cafe branches. Use the list to open a branch with the keyboard." />;
+  return <div ref={target} className="branch-map" tabIndex={0} role="region" aria-label="Map of cafe branches. Use the list to open a branch with the keyboard." />;
 }
