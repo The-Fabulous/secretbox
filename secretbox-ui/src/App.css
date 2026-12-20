@@ -1976,3 +1976,18 @@ a.button { text-decoration: none; }
 .search-field::placeholder { color: #6a5f52; opacity: 1; }
 .branch-link small { color: #665e55; }
 .legend-count { color: #665e55; }
+
+.branch-menu-cta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 12px 0 24px;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #f6f0e8;
+}
+.branch-menu-cta .button { text-decoration: none; }
+.branch-menu-cta strong { font: 700 17px/1.25 var(--serif); }

@@ -4,6 +4,7 @@ import { CATEGORIES, categorize, getCategory } from '../categories';
 import { cityLabel } from '../hooks/useBranches';
 import { guestMenus } from '../guest';
 import { formatDate } from '../utils/format';
+import { branchMenuUrl } from '../utils/branchMenuUrl';
 import { shopColor } from '../shopColors';
 
 export default function BranchPage(props) {
@@ -12,6 +13,8 @@ export default function BranchPage(props) {
 
 function BranchMenu({ branch, onBack, token, isGuest }) {
   const guestMenu = isGuest && branch ? guestMenus[branch.shop] : null;
+  const menusLink = branchMenuUrl(branch);
+  const isRussian = navigator.language.toLowerCase().startsWith('ru');
   const [remote, setRemote] = useState({
     items: [],
     updatedAt: '',
@@ -90,6 +93,15 @@ function BranchMenu({ branch, onBack, token, isGuest }) {
             </div>
             <span className="live-badge"><span /> BRANCH MENU</span>
           </div>
+
+          {menusLink && (
+            <div className="branch-menu-cta">
+              <strong>{isRussian ? 'Перейти к меню филиала?' : 'Open this branch’s menu?'}</strong>
+              <a className="button button-primary" href={menusLink}>
+                {isRussian ? 'Перейти в меню' : 'Open in SecretBox Menus'} <span aria-hidden="true">↗</span>
+              </a>
+            </div>
+          )}
 
           <div className="menu-toolbar">
             <div>
