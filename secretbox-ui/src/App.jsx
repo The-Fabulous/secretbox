@@ -21,7 +21,7 @@ export default function App() {
   const branchId = useBranchRoute();
   const { branches, reload: reloadBranches } = useBranches();
   const [mapCity, setMapCity] = useState('astana');
-  if (!workspace.token && !workspace.isGuest && !workspace.isCustomer) return <AuthPage {...workspace} />;
+  if (workspace.recovering || (!workspace.token && !workspace.isGuest && !workspace.isCustomer)) return <AuthPage {...workspace} />;
 
   if (branchId) {
     const branch = branches.find((entry) => entry.id === branchId);

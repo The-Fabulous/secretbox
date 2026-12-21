@@ -13,6 +13,7 @@ export default function useWorkspace() {
   const [authBusy, setAuthBusy] = useState(false);
   const [authProvider, setAuthProvider] = useState(supabase ? 'email' : 'team');
   const [account, setAccount] = useState(null);
+  const [recovering, setRecovering] = useState(() => sessionStorage.getItem('secretbox-recovery') === 'true');
   const [accountReady, setAccountReady] = useState(!supabase);
   const [accountSigningOut, setAccountSigningOut] = useState(false);
   const [accountNotice, setAccountNotice] = useState('');
@@ -47,7 +48,27 @@ export default function useWorkspace() {
   useEffect(() => {
     if (!supabase) return undefined;
     const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
-      if (event === 'INITIAL_SESSION') setAccountReady(true);
+      if (event === 'INITIAL_SESSION') {
+        setAccountReady(true);
+        if (!session && sessionStorage.getItem('secretbox-recovery') === 'true') {
+          sessionStorage.removeItem('secretbox-recovery');
+          setRecovering(false);
+          setAuthMessage('This reset link has expired. Request a new one.');
+        }
+      }
+      if (event === 'PASSWORD_RECOVERY' && session) {
+        sessionStorage.setItem('secretbox-recovery', 'true');
+        sessionStorage.removeItem('secretbox-guest');
+        setIsGuest(false);
+        setAuthProvider('email');
+        setPassword('');
+        setAuthMessage('');
+        setRecovering(true);
+      }
+      if (event === 'SIGNED_OUT' && sessionStorage.getItem('secretbox-recovery') === 'true') {
+        sessionStorage.removeItem('secretbox-recovery');
+        setRecovering(false);
+      }
       // Passive refreshes in another tab must not switch this guest workspace.
       if (sessionStorage.getItem('secretbox-guest') === 'true') return;
       const user = session?.user?.id && session.user.email_confirmed_at ? session.user : null;
@@ -102,6 +123,7 @@ export default function useWorkspace() {
       setAccount(null);
       logout();
       setAuthProvider('email');
+      setAuthMode('login');
     } catch {
       setAccountNotice('Could not sign out. Please try again.');
     } finally { setAccountSigningOut(false); }
@@ -255,6 +277,12 @@ export default function useWorkspace() {
   async function submitAuth(event) {
     event.preventDefault();
     if (authBusy) return;
+    const mode = recovering ? 'reset' : authMode;
+    const confirmation = new FormData(event.currentTarget).get('passwordConfirmation');
+    if ((mode === 'register' && authProvider === 'email' || mode === 'reset') && confirmation !== password) {
+      setAuthMessage('The passwords do not match.');
+      return;
+    }
     const controller = new AbortController();
     authRequest.current = controller;
     setAuthBusy(true);
@@ -262,7 +290,30 @@ export default function useWorkspace() {
     const endpoint = authMode === 'login' ? '/login' : '/register';
     try {
       if (authProvider === 'email' && supabase) {
-        if (authMode === 'register' && !publicSignup) return;
+        if (mode === 'reset') {
+          if (!account) { setAuthMessage('This reset link has expired. Request a new one.'); return; }
+          const { error } = await supabase.auth.updateUser({ password });
+          if (error) throw error;
+          const { error: signOutError } = await supabase.auth.signOut({ scope: 'local' });
+          if (signOutError) {
+            setAuthMessage('Password changed. Sign out and sign in again when you are ready.');
+            return;
+          }
+          logout();
+          setRecovering(false);
+          setAuthMode('login');
+          setAuthMessage('Password updated. Sign in with your new password.');
+          return;
+        }
+        if (mode === 'forgot') {
+          if (!publicSignup) return;
+          const { error } = await supabase.auth.resetPasswordForEmail(username.trim(), { redirectTo: accountRedirectUrl() });
+          if (error) throw error;
+          if (controller.signal.aborted) return;
+          setAuthMessage('If that email has an account, we sent a reset link. Open it in this browser.');
+          return;
+        }
+        if (mode === 'register' && !publicSignup) return;
         const credentials = { email: username.trim(), password };
         const response = authMode === 'register'
           ? await supabase.auth.signUp({ ...credentials, options: { emailRedirectTo: accountRedirectUrl() } })
@@ -365,7 +416,8 @@ export default function useWorkspace() {
     : [];
 
   return {
-    token, isGuest: readOnly, isVisitorGuest: isGuest, isCustomer: Boolean(account), accountReady,
+    token, isGuest: readOnly, isVisitorGuest: isGuest, isCustomer: Boolean(account), accountReady, recovering,
+    cancelRecovery: signOutAccount,
     accountSigningOut, accountNotice, emailAuthEnabled: Boolean(supabase), publicSignup, authProvider, changeAuthProvider,
     continueAsGuest, authBusy, displayName, logout: signOutAccount, authMode, username,
     password, authMessage, setUsername, setPassword, setAuthMode,
