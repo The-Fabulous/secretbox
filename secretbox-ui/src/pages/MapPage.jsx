@@ -2,11 +2,14 @@ import { useMemo, useState } from 'react';
 import BranchMap from '../components/BranchMap';
 import { api, authConfig } from '../api';
 import { cityLabel } from '../hooks/useBranches';
+import { defaultHours, display, parseDaily } from '../utils/branchHours';
 import { shopColor } from '../shopColors';
 
 export default function MapPage({ shops, branches: allBranches, mapCity, setMapCity, token, reloadBranches }) {
   const [shop, setShop] = useState(shops[0] || '');
   const [address, setAddress] = useState('');
+  const [opens, setOpens] = useState('');
+  const [closes, setCloses] = useState('');
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState({ error: '', ok: '' });
   const [hiddenShops, setHiddenShops] = useState(() => new Set());
@@ -34,12 +37,19 @@ export default function MapPage({ shops, branches: allBranches, mapCity, setMapC
   async function submitBranch(event) {
     event.preventDefault();
     if (!shop || !address.trim()) return;
+    const hours = opens || closes ? parseDaily(opens + '–' + closes) : null;
+    if ((opens || closes) && !hours) {
+      setStatus({ error: 'Set both times, and use different opening and closing times.', ok: '' });
+      return;
+    }
     setBusy(true);
     setStatus({ error: '', ok: '' });
     try {
-      const { data } = await api.post('/api/branches', { shop, address, city: mapCity }, authConfig(token));
+      const { data } = await api.post('/api/branches', { shop, address, city: mapCity, ...(hours ? { hours: hours.start + '–' + hours.end } : {}) }, authConfig(token));
       setStatus({ error: '', ok: `Added: ${data.properties.shop}, ${data.properties.address} (${data.geometry.coordinates[1].toFixed(5)}, ${data.geometry.coordinates[0].toFixed(5)})` });
       setAddress('');
+      setOpens('');
+      setCloses('');
       reloadBranches?.();
     } catch (error) {
       setStatus({ error: error.response?.data?.detail || error.message, ok: '' });
@@ -104,6 +114,7 @@ export default function MapPage({ shops, branches: allBranches, mapCity, setMapC
                 {branch.shop}
               </strong>
               <small>{branch.address}</small>
+              <small>{display(branch, navigator.language.startsWith('ru') ? 'ru' : 'en')}</small>
             </a>
           ))}
           {missing.length > 0 && <p className="empty-note">No address added yet: {missing.join(', ')}</p>}
@@ -126,6 +137,9 @@ export default function MapPage({ shops, branches: allBranches, mapCity, setMapC
                   minLength={3}
                 />
               </label>
+              <p className="empty-note">Default daily hours: {defaultHours}. Leave both times blank to use them.</p>
+              <label>Opens <input type="time" value={opens} onChange={(event) => setOpens(event.target.value)} /></label>
+              <label>Closes <input type="time" value={closes} onChange={(event) => setCloses(event.target.value)} /></label>
               <button className="button button-primary" type="submit" disabled={busy}>
                 {busy ? 'Finding on map...' : 'Add branch'}
               </button>

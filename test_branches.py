@@ -40,6 +40,17 @@ class BranchTests(unittest.TestCase):
         self.assertEqual(next(b for b in branches.read_branches() if b["id"] == row["id"])["address"], "правка в базе")
         branches.load_branches([row], overwrite=True)
 
+    def test_branch_hours_survive_restart_and_are_public(self):
+        row = self.seed[0]
+        self.addCleanup(branches.load_branches, [row], overwrite=True)
+        branches.load_branches([{**row, "hours": "09:30-22:15"}], overwrite=True)
+        init_db()
+        saved = next(b for b in branches.read_branches() if b["id"] == row["id"])
+        self.assertEqual(branches.to_geojson([saved])["features"][0]["properties"]["hours"], "09:30–22:15")
+        self.assertNotIn("hours", branches.to_geojson([row])["features"][0]["properties"])
+        with self.assertRaises(ValueError):
+            branches.validate_branch({**row, "hours": "10:00–10:00"})
+
     def test_city_filter(self):
         self.assertEqual(branches.read_branches("nowhere"), [])
 

@@ -23,6 +23,8 @@ from .schemas import BranchCreate
 router = APIRouter()
 ID_PATTERN = re.compile(r"[a-z0-9-]+")
 FIELDS = ("id", "shop", "city", "address", "lat", "lon")
+BRANCH_COLUMNS = (*FIELDS, "hours")
+HOURS_PATTERN = re.compile(r"((?:[01][0-9]|2[0-3]):[0-5][0-9])[–-]((?:[01][0-9]|2[0-3]):[0-5][0-9])")
 
 
 class DuplicateBranch(ValueError):
@@ -35,6 +37,13 @@ def validate_branch(row):
     if missing:
         raise ValueError(f"{row.get('id', '?')}: нет полей {', '.join(missing)}")
     branch = {field: row[field] for field in FIELDS}
+    hours = row.get("hours")
+    if hours is not None:
+        match = HOURS_PATTERN.fullmatch(hours) if isinstance(hours, str) else None
+        if not match or match[1] == match[2]:
+            raise ValueError("Часы работы: укажите разные время открытия и закрытия в формате ЧЧ:ММ–ЧЧ:ММ")
+        hours = f"{match[1]}–{match[2]}"
+    branch["hours"] = hours
     if not ID_PATTERN.fullmatch(str(branch["id"])):
         raise ValueError(f"{branch['id']}: id только из a-z, 0-9 и дефиса")
     branch["lat"], branch["lon"] = float(branch["lat"]), float(branch["lon"])
@@ -113,6 +122,7 @@ def create_branch(data, overwrite=False, geocoder=geocode_address):
         "address": address,
         "lat": lat,
         "lon": lon,
+        "hours": data.get("hours"),
     }
     if row["id"] is None:
         taken = {branch["id"] for branch in read_branches()}
@@ -129,11 +139,11 @@ def create_branch(data, overwrite=False, geocoder=geocode_address):
             f"Такой филиал уже есть: {duplicate['shop']}, {duplicate['address']} (id: {duplicate['id']})"
         )
     statement = (
-        "INSERT OR REPLACE INTO branches (id, shop, city, address, lat, lon) "
-        "VALUES (:id, :shop, :city, :address, :lat, :lon)"
+        "INSERT OR REPLACE INTO branches (id, shop, city, address, lat, lon, hours) "
+        "VALUES (:id, :shop, :city, :address, :lat, :lon, :hours)"
         if overwrite
-        else "INSERT INTO branches (id, shop, city, address, lat, lon) "
-        "VALUES (:id, :shop, :city, :address, :lat, :lon)"
+        else "INSERT INTO branches (id, shop, city, address, lat, lon, hours) "
+        "VALUES (:id, :shop, :city, :address, :lat, :lon, :hours)"
     )
     with connect_db() as conn:
         with conn:
@@ -148,8 +158,8 @@ def load_branches(rows, overwrite=False):
     with connect_db() as conn:
         with conn:
             conn.executemany(
-                f"INSERT OR {verb} INTO branches (id, shop, city, address, lat, lon) "
-                "VALUES (:id, :shop, :city, :address, :lat, :lon)",
+                f"INSERT OR {verb} INTO branches (id, shop, city, address, lat, lon, hours) "
+                "VALUES (:id, :shop, :city, :address, :lat, :lon, :hours)",
                 branches,
             )
     return len(branches)
@@ -162,14 +172,14 @@ def seed_branches(path: Path = BRANCHES_SEED):
 
 
 def read_branches(city=None):
-    query = "SELECT id, shop, city, address, lat, lon FROM branches"
+    query = "SELECT id, shop, city, address, lat, lon, hours FROM branches"
     params = ()
     if city:
         query += " WHERE city = ?"
         params = (city,)
     with connect_db() as conn:
         rows = conn.execute(query + " ORDER BY shop, address", params).fetchall()
-    return [dict(zip(FIELDS, row)) for row in rows]
+    return [dict(zip(BRANCH_COLUMNS, row)) for row in rows]
 
 
 def to_geojson(branches):
@@ -180,7 +190,8 @@ def to_geojson(branches):
                 "type": "Feature",
                 "id": branch["id"],
                 "geometry": {"type": "Point", "coordinates": [branch["lon"], branch["lat"]]},
-                "properties": {key: branch[key] for key in ("id", "shop", "city", "address")},
+                "properties": {**{key: branch[key] for key in ("id", "shop", "city", "address")},
+                               **({"hours": branch["hours"]} if branch.get("hours") else {})},
             }
             for branch in branches
         ],

@@ -14,6 +14,7 @@ import { Circle as CircleStyle, Fill, Stroke, Style, Text } from 'ol/style.js';
 import { boundingExtent } from 'ol/extent.js';
 import { fromLonLat } from 'ol/proj.js';
 import { shopColor, withAlpha } from '../shopColors';
+import { display } from '../utils/branchHours';
 import { branchMenuUrl } from '../utils/branchMenuUrl';
 import 'ol/ol.css';
 
@@ -61,6 +62,7 @@ export default function BranchMap({ branches }) {
         geometry: new Point(fromLonLat([branch.lon, branch.lat])),
         shop: branch.shop,
         address: branch.address,
+        hours: branch.hours,
       });
       feature.setId(branch.id);
       return feature;
@@ -161,7 +163,8 @@ export default function BranchMap({ branches }) {
       actions.className = 'map-branch-actions';
       let focusTarget = details;
       popup.setAttribute('aria-label', link ? copy.question : shop);
-      popup.replaceChildren(close, name, address);
+      const hours = display({ id, shop, hours: feature.get('hours') }, navigator.language.startsWith('ru') ? 'ru' : 'en');
+      popup.replaceChildren(close, name, address, text('p', 'map-branch-address', hours));
       if (link) {
         popup.append(text('p', 'map-branch-question', copy.question));
         const menu = text('a', 'button button-primary', copy.menu);

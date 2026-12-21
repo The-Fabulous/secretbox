@@ -47,10 +47,13 @@ def init_db():
                     city TEXT NOT NULL,
                     address TEXT NOT NULL,
                     lat REAL NOT NULL,
-                    lon REAL NOT NULL
+                    lon REAL NOT NULL,
+                    hours TEXT
                 )
                 """
             )
+            if not any(row[1] == "hours" for row in conn.execute("PRAGMA table_info(branches)")):
+                conn.execute("ALTER TABLE branches ADD COLUMN hours TEXT")
     # Импорт подключаем здесь, чтобы не было циклической зависимости.
     from .branches import seed_branches
 

@@ -43,6 +43,8 @@ class MenuDocument(MenuUpdate):
 class BranchCreate(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
+    hours: str | None = Field(default=None, max_length=11)
+
     shop: str = Field(min_length=1, max_length=60)
     address: str = Field(min_length=3, max_length=200)
     city: str = Field(default="astana", pattern=r"^[a-z0-9-]+$", max_length=40)

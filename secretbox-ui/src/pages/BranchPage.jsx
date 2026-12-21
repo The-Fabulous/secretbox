@@ -4,6 +4,7 @@ import { CATEGORIES, categorize, getCategory } from '../categories';
 import { cityLabel } from '../hooks/useBranches';
 import { guestMenus } from '../guest';
 import { formatDate } from '../utils/format';
+import { display } from '../utils/branchHours';
 import { branchMenuUrl } from '../utils/branchMenuUrl';
 import { shopColor } from '../shopColors';
 
@@ -90,6 +91,7 @@ function BranchMenu({ branch, onBack, token, isGuest }) {
                 {branch.shop}
               </h2>
               <p className="panel-description">{branch.address}</p>
+              <p className="panel-description">{display(branch, isRussian ? 'ru' : 'en')}</p>
             </div>
             <span className="live-badge"><span /> BRANCH MENU</span>
           </div>
