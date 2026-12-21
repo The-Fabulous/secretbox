@@ -5,11 +5,18 @@ import { usernameFromToken } from '../utils/session';
 import { compareItems, menuToJson } from '../utils/menu';
 import { guestMenus, guestShops, guestAnalytics } from '../guest';
 import { authErrorMessage } from '../utils/errors';
+import { supabase, accountRedirectUrl, publicSignup } from '../supabase';
 
 export default function useWorkspace() {
   const [isGuest, setIsGuest] = useState(() => sessionStorage.getItem('secretbox-guest') === 'true');
   const [token, setToken] = useState(() => isGuest ? '' : localStorage.getItem('token') || '');
   const [authBusy, setAuthBusy] = useState(false);
+  const [authProvider, setAuthProvider] = useState(supabase ? 'email' : 'team');
+  const [account, setAccount] = useState(null);
+  const [accountReady, setAccountReady] = useState(!supabase);
+  const [accountSigningOut, setAccountSigningOut] = useState(false);
+  const [accountNotice, setAccountNotice] = useState('');
+  const readOnly = isGuest || Boolean(account);
   const authRequest = useRef(null);
   const [authMode, setAuthMode] = useState('login');
   const [username, setUsername] = useState('');
@@ -33,9 +40,26 @@ export default function useWorkspace() {
   const [chatMessages, setChatMessages] = useState([]);
   const [chatInput, setChatInput] = useState('');
   const [chatError, setChatError] = useState('');
-  const shops = isGuest ? guestShops : liveShops;
-  const menu = isGuest ? guestMenus[selectedShop] || { items: [], updated_at: '' } : liveMenu;
-  const analytics = isGuest ? guestAnalytics : liveAnalytics;
+  const shops = readOnly ? guestShops : liveShops;
+  const menu = readOnly ? guestMenus[selectedShop] || { items: [], updated_at: '' } : liveMenu;
+  const analytics = readOnly ? guestAnalytics : liveAnalytics;
+
+  useEffect(() => {
+    if (!supabase) return undefined;
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
+      if (event === 'INITIAL_SESSION') setAccountReady(true);
+      // Passive refreshes in another tab must not switch this guest workspace.
+      if (sessionStorage.getItem('secretbox-guest') === 'true') return;
+      const user = session?.user?.id && session.user.email_confirmed_at ? session.user : null;
+      setAccount(user ? { id: user.id, email: user.email } : null);
+      if (user) {
+        localStorage.removeItem('token');
+        setToken('');
+        setSelectedShop(current => guestShops.includes(current) ? current : guestShops[0] || '');
+      }
+    });
+    return () => subscription.unsubscribe();
+  }, []);
 
   const logout = useCallback(() => {
     authRequest.current?.abort();
@@ -66,6 +90,30 @@ export default function useWorkspace() {
     setUpdateMessage('');
     setManualText('');
   }, []);
+
+  async function signOutAccount() {
+    if (!account) { logout(); return; }
+    if (accountSigningOut) return;
+    setAccountSigningOut(true);
+    setAccountNotice('');
+    try {
+      const { error } = await supabase.auth.signOut({ scope: 'local' });
+      if (error) throw error;
+      setAccount(null);
+      logout();
+      setAuthProvider('email');
+    } catch {
+      setAccountNotice('Could not sign out. Please try again.');
+    } finally { setAccountSigningOut(false); }
+  }
+
+  function changeAuthProvider() {
+    setAuthProvider(current => current === 'email' ? 'team' : 'email');
+    setAuthMode('login');
+    setUsername('');
+    setPassword('');
+    setAuthMessage('');
+  }
 
   function continueAsGuest() {
     logout();
@@ -202,7 +250,7 @@ export default function useWorkspace() {
     return sort.dir === 'asc' ? 'ascending' : 'descending';
   }
 
-  const displayName = isGuest ? 'Guest' : usernameFromToken(token);
+  const displayName = isGuest ? 'Guest' : account?.email || usernameFromToken(token);
 
   async function submitAuth(event) {
     event.preventDefault();
@@ -213,6 +261,21 @@ export default function useWorkspace() {
     setAuthMessage('');
     const endpoint = authMode === 'login' ? '/login' : '/register';
     try {
+      if (authProvider === 'email' && supabase) {
+        if (authMode === 'register' && !publicSignup) return;
+        const credentials = { email: username.trim(), password };
+        const response = authMode === 'register'
+          ? await supabase.auth.signUp({ ...credentials, options: { emailRedirectTo: accountRedirectUrl() } })
+          : await supabase.auth.signInWithPassword(credentials);
+        if (response.error) throw response.error;
+        if (controller.signal.aborted) return;
+        setPassword('');
+        if (authMode === 'register' && !response.data.session) {
+          setAuthMode('login');
+          setAuthMessage('Check your email to confirm your account, then sign in.');
+        }
+        return;
+      }
       const { data } = await api.post(endpoint, { username, password }, { signal: controller.signal });
       if (controller.signal.aborted) return;
       if (authMode === 'register') {
@@ -302,14 +365,16 @@ export default function useWorkspace() {
     : [];
 
   return {
-    token, isGuest, continueAsGuest, authBusy, displayName, logout, authMode, username,
+    token, isGuest: readOnly, isVisitorGuest: isGuest, isCustomer: Boolean(account), accountReady,
+    accountSigningOut, accountNotice, emailAuthEnabled: Boolean(supabase), publicSignup, authProvider, changeAuthProvider,
+    continueAsGuest, authBusy, displayName, logout: signOutAccount, authMode, username,
     password, authMessage, setUsername, setPassword, setAuthMode,
     setAuthMessage, submitAuth, shops, selectedShop, setMenuLoading,
     setMenuError, setSelectedShop, setSearch, setCategory, setUpdateMessage,
     visibleItems, menu, search, menuError, updateMessage,
-    menuLoading: !isGuest && menuLoading, availableCategories, activeCategory, categoryCounts, sortState,
+    menuLoading: !readOnly && menuLoading, availableCategories, activeCategory, categoryCounts, sortState,
     toggleSort, sort, manualText, setManualText, savingMenu,
-    importFile, saveMenu, analytics, analyticsError, analyticsLoading: !isGuest && analyticsLoading,
+    importFile, saveMenu, analytics, analyticsError, analyticsLoading: !readOnly && analyticsLoading,
     analyticsColumns, chatError, chatMessages, sendChat, chatInput,
     setChatInput, activeView, setActiveView, setAnalyticsLoading, setAnalyticsError,
   };

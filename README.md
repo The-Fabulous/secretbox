@@ -138,3 +138,11 @@ For `https://the-fabulous.github.io/secretbox/`, select **Settings → Pages →
 The API must be redeployed separately from GitHub Pages. On Render, use `pip install -r requirements.txt` as the build command and `uvicorn main:app --host 0.0.0.0 --port $PORT` as the start command for an API-only deployment. Set a persistent `SECRET_KEY`. If `CORS_ORIGINS` is configured there, include `https://the-fabulous.github.io` (the origin, without `/secretbox/`); otherwise the new default already allows it. Check `/health` and a browser preflight to `/login` after deployment. An old API without `/health` or one returning `Disallowed CORS origin` needs updating before account sign-in works from Pages.
 
 The old `price-updater/` Java source is retained as legacy code and is not used by the application.
+
+
+## Email sign-in with Supabase Auth (optional)
+- Create or select a dedicated Supabase project, enable Email authentication and keep Confirm email on. Set the Auth Site URL to https://the-fabulous.github.io/secretbox/ and allow that exact URL under Redirect URLs.
+- GitHub Pages points to the dedicated SecretBox Supabase project. To switch projects, override VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY as Actions repository variables and re-run Deploy website to GitHub Pages. For local development set both variables in secretbox-ui/.env.local and add http://localhost:5173/secretbox/ to Redirect URLs if needed.
+- Only sb_publishable_ keys are supported. Do not place a secret or service-role key in frontend config. A local build without both variables keeps the existing sign-in.
+- Public signup is off until custom SMTP is configured. When ready, enable email signups in Supabase and set the Actions variable VITE_SUPABASE_PUBLIC_SIGNUP=true. Until then, create test or invited accounts in Auth Users. Verify confirmation, sign-in, page reload and sign-out with a test account. Open confirmation in the same browser used for registration. Guest mode remains available.
+- Email accounts are read-only and receive no access to edit menus or branches, or use the team chat. Existing team accounts are not migrated or linked. Team sign-in remains separate and needs a working SecretBox API and CORS configuration.

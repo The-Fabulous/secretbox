@@ -1,7 +1,9 @@
 import Brand from '../components/Brand';
 import SlideTransition from '../components/SlideTransition';
 
-export default function AuthPage({ authMode, username, password, authMessage, authBusy, setUsername, setPassword, setAuthMode, setAuthMessage, submitAuth, continueAsGuest }) {
+export default function AuthPage({ authMode, username, password, authMessage, authBusy, setUsername, setPassword, setAuthMode, setAuthMessage, submitAuth, continueAsGuest, authProvider, emailAuthEnabled, publicSignup, changeAuthProvider, accountReady }) {
+  const email = authProvider === 'email';
+  const ready = accountReady || !emailAuthEnabled;
   return (
     <main className="auth-page">
       <section className="auth-story">
@@ -21,12 +23,13 @@ export default function AuthPage({ authMode, username, password, authMessage, au
           <p className="auth-subtitle">Your cafe menu workspace is waiting.</p>
           <form onSubmit={submitAuth} className="auth-form">
             <label>
-              Username
+              {email ? 'Email' : 'Username'}
               <input
+                type={email ? 'email' : 'text'}
                 autoComplete="username"
                 value={username}
                 onChange={(event) => setUsername(event.target.value)}
-                placeholder="Your username"
+                placeholder={email ? 'you@example.com' : 'Your username'}
                 required
               />
             </label>
@@ -42,15 +45,16 @@ export default function AuthPage({ authMode, username, password, authMessage, au
               />
             </label>
             {authMessage && <p className="form-message" role="status">{authMessage}</p>}
-            <button className="button button-primary auth-submit" type="submit" disabled={authBusy}>
+            <button className="button button-primary auth-submit" type="submit" disabled={authBusy || !ready}>
               {authBusy ? 'Connecting…' : authMode === 'login' ? 'Sign in' : 'Create account'} <span aria-hidden="true">↗</span>
             </button>
           </form>
-          <button className="button button-quiet guest-submit" type="button" onClick={continueAsGuest}>
+          <button className="button button-quiet guest-submit" type="button" onClick={continueAsGuest} disabled={authBusy || !ready}>
             Continue as guest <span aria-hidden="true">→</span>
           </button>
           <p className="guest-hint">Browse saved cafe menus and compare prices. No account needed.</p>
-          <p className="auth-switch">
+          {email && !publicSignup && <p className="guest-hint">Email sign-in is invite-only for now.</p>}
+          {(!emailAuthEnabled || (email && publicSignup)) && <p className="auth-switch">
             {authMode === 'login' ? 'New to SecretBox?' : 'Already have an account?'}
             <button
               type="button"
@@ -62,7 +66,8 @@ export default function AuthPage({ authMode, username, password, authMessage, au
             >
               {authMode === 'login' ? 'Create an account' : 'Sign in'}
             </button>
-          </p>
+          </p>}
+          {emailAuthEnabled && <p className="auth-switch"><button type="button" onClick={changeAuthProvider} disabled={authBusy || !ready}>{email ? 'Team sign-in' : 'Use email sign-in'}</button></p>}
         </SlideTransition>
         <span className="secure-note"><span aria-hidden="true">◈</span> Private menu workspace</span>
       </section>

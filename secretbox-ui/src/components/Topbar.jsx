@@ -1,12 +1,13 @@
 import Brand from './Brand';
 
-export default function Topbar({ displayName, logout, isGuest }) {
+export default function Topbar({ displayName, logout, isVisitorGuest, accountSigningOut, accountNotice }) {
   return (
     <header className="topbar">
       <Brand />
       <div className="topbar-right">
         <span className="user-chip"><span className="user-dot" />{displayName || 'Cafe team'}</span>
-        <button className="button button-quiet sign-out" onClick={logout}>{isGuest ? 'Sign in' : 'Sign out'} <span aria-hidden="true">↗</span></button>
+        {accountNotice && <span role="status">{accountNotice}</span>}
+        <button className="button button-quiet sign-out" onClick={logout} disabled={accountSigningOut}>{isVisitorGuest ? 'Sign in' : 'Sign out'} <span aria-hidden="true">↗</span></button>
       </div>
     </header>
   );

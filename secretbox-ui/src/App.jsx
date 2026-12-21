@@ -21,7 +21,7 @@ export default function App() {
   const branchId = useBranchRoute();
   const { branches, reload: reloadBranches } = useBranches();
   const [mapCity, setMapCity] = useState('astana');
-  if (!workspace.token && !workspace.isGuest) return <AuthPage {...workspace} />;
+  if (!workspace.token && !workspace.isGuest && !workspace.isCustomer) return <AuthPage {...workspace} />;
 
   if (branchId) {
     const branch = branches.find((entry) => entry.id === branchId);
@@ -43,7 +43,7 @@ export default function App() {
     <div className="app-shell">
       <Topbar {...workspace} />
       <main className="dashboard">
-        {workspace.isGuest && <p className="notice guest-notice" role="status">Guest mode · Saved menus included with this version of SecretBox. Prices may have changed. Sign in to edit menus or use team chat.</p>}
+        {workspace.isGuest && <p className="notice guest-notice" role="status">{workspace.isCustomer ? 'Personal account' : 'Guest mode'} · Saved menus included with this version of SecretBox. Prices may have changed. Editing and team chat require team access.</p>}
         <Overview {...workspace} />
         <Navigation {...workspace} />
         <div className="view-stage">

@@ -35,6 +35,9 @@ jobs:
       - name: Build website
         working-directory: secretbox-ui
         env:
+          VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL || 'https://xtvozgbnffbqmxzxibiv.supabase.co' }}
+          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.VITE_SUPABASE_PUBLISHABLE_KEY || 'sb_publishable_lv4z065uyps3CKRSRm_ocw_i0G0wPMW' }}
+          VITE_SUPABASE_PUBLIC_SIGNUP: ${{ vars.VITE_SUPABASE_PUBLIC_SIGNUP || 'false' }}
           VITE_API_URL: ${{ vars.VITE_API_URL || 'https://secretbox-main.onrender.com' }}
         run: |
           npm ci
