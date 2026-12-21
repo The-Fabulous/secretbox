@@ -84,7 +84,7 @@ export default function AuthPage({
               {mode === 'login' && (!emailAuthEnabled || (email && publicSignup)) && <p className="auth-switch">
                 New to SecretBox? <button type="button" onClick={() => switchMode('register')} disabled={authBusy || !ready}>Create an account</button>
               </p>}
-              {mode === 'login' && email && publicSignup && <p className="auth-switch">
+              {mode === 'login' && email && <p className="auth-switch">
                 <button type="button" onClick={() => switchMode('forgot')} disabled={authBusy || !ready}>Forgot password?</button>
               </p>}
               {mode !== 'login' && <p className="auth-switch">

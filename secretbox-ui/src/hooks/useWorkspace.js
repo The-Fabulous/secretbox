@@ -306,7 +306,6 @@ export default function useWorkspace() {
           return;
         }
         if (mode === 'forgot') {
-          if (!publicSignup) return;
           const { error } = await supabase.auth.resetPasswordForEmail(username.trim(), { redirectTo: accountRedirectUrl() });
           if (error) throw error;
           if (controller.signal.aborted) return;
