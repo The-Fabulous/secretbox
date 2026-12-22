@@ -90,7 +90,7 @@ export default function AuthPage({
               {mode !== 'login' && <p className="auth-switch">
                 <button type="button" onClick={() => switchMode('login')} disabled={authBusy}>Back to sign in</button>
               </p>}
-              {mode === 'login' && emailAuthEnabled && <p className="auth-switch">
+              {mode === 'login' && emailAuthEnabled && !email && <p className="auth-switch">
                 <button type="button" onClick={changeAuthProvider} disabled={authBusy || !ready}>{email ? 'Team sign-in' : 'Use email sign-in'}</button>
               </p>}
             </>

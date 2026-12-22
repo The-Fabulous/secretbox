@@ -4,15 +4,19 @@ import { CATEGORIES, categorize } from '../categories';
 import { usernameFromToken } from '../utils/session';
 import { compareItems, menuToJson } from '../utils/menu';
 import { guestMenus, guestShops, guestAnalytics } from '../guest';
+import { loadPublic, flattenMenu } from '../published';
+import { compareMenus } from '../utils/compareMenus';
 import { authErrorMessage } from '../utils/errors';
 import { supabase, accountRedirectUrl, publicSignup } from '../supabase';
 
 export default function useWorkspace() {
   const [isGuest, setIsGuest] = useState(() => sessionStorage.getItem('secretbox-guest') === 'true');
-  const [token, setToken] = useState(() => isGuest ? '' : localStorage.getItem('token') || '');
+  const [token, setToken] = useState(() => isGuest || supabase ? '' : localStorage.getItem('token') || '');
   const [authBusy, setAuthBusy] = useState(false);
   const [authProvider, setAuthProvider] = useState(supabase ? 'email' : 'team');
   const [account, setAccount] = useState(null);
+  const [staffScopes,setStaffScopes]=useState([]);
+  useEffect(()=>{let active=true;setStaffScopes([]);if(account&&supabase)supabase.from('sb_staff').select('scope').then(({data,error})=>{if(active&&!error)setStaffScopes((data||[]).map(row=>row.scope));});return()=>{active=false};},[account?.id]);
   const [recovering, setRecovering] = useState(() => sessionStorage.getItem('secretbox-recovery') === 'true');
   const [accountReady, setAccountReady] = useState(!supabase);
   const [accountSigningOut, setAccountSigningOut] = useState(false);
@@ -41,9 +45,13 @@ export default function useWorkspace() {
   const [chatMessages, setChatMessages] = useState([]);
   const [chatInput, setChatInput] = useState('');
   const [chatError, setChatError] = useState('');
-  const shops = readOnly ? guestShops : liveShops;
-  const menu = readOnly ? guestMenus[selectedShop] || { items: [], updated_at: '' } : liveMenu;
-  const analytics = readOnly ? guestAnalytics : liveAnalytics;
+  const [publishedMenus,setPublishedMenus]=useState(null);
+  useEffect(()=>{let active=true;loadPublic().then(p=>{if(!p||!active)return;const next={...guestMenus};for(const n of p.networks){if(!next[n.name])next[n.name]={items:[],updated_at:''};const row=p.menus.find(m=>m.network_id===n.id);if(row)next[n.name]={items:flattenMenu(row.document),updated_at:row.updated_at};}setPublishedMenus(next);}).catch(()=>{});return()=>{active=false};},[]);
+  const currentMenus=publishedMenus||guestMenus;
+  const shops = readOnly ? Object.keys(currentMenus).sort() : liveShops;
+  const menu = readOnly ? currentMenus[selectedShop] || { items: [], updated_at: '' } : liveMenu;
+  const publishedAnalytics=useMemo(()=>publishedMenus?compareMenus(publishedMenus):guestAnalytics,[publishedMenus]);
+  const analytics = readOnly ? publishedAnalytics : liveAnalytics;
 
   useEffect(() => {
     if (!supabase) return undefined;
@@ -415,7 +423,7 @@ export default function useWorkspace() {
     : [];
 
   return {
-    token, isGuest: readOnly, isVisitorGuest: isGuest, isCustomer: Boolean(account), accountReady, recovering,
+    token, isGuest: readOnly, isVisitorGuest: isGuest, isCustomer: Boolean(account), staffScopes, accountReady, recovering,
     cancelRecovery: signOutAccount,
     accountSigningOut, accountNotice, emailAuthEnabled: Boolean(supabase), publicSignup, authProvider, changeAuthProvider,
     continueAsGuest, authBusy, displayName, logout: signOutAccount, authMode, username,

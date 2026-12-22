@@ -1,0 +1,28 @@
+-- SecretBox shared workspace (applied 2026-12-22). Bootstrap owner separately.
+begin;
+create table public.sb_networks (id text primary key check(id ~ '^[a-z0-9-]+$'), name text not null check(length(name) between 1 and 100));
+create table public.sb_staff (user_id uuid not null references auth.users(id) on delete cascade, scope text not null, primary key(user_id,scope));
+create table public.sb_branches (id text primary key check(id ~ '^[a-z0-9-]+$'), network_id text not null references public.sb_networks(id), city text not null default 'astana', address text not null check(length(address) between 1 and 300), lat double precision not null check(lat between -90 and 90), lon double precision not null check(lon between -180 and 180), unique(id,network_id));
+create table public.sb_hours (branch_id text not null, network_id text not null, status text not null default 'unknown' check(status in ('unknown','active','inactive')), days jsonb not null check(jsonb_typeof(days)='array' and jsonb_array_length(days)=7), primary key(branch_id), foreign key(branch_id,network_id) references public.sb_branches(id,network_id));
+create table public.sb_menus (network_id text primary key references public.sb_networks(id), document jsonb not null check(jsonb_typeof(document)='object' and jsonb_typeof(document->'items')='array' and (document ? 'items')), updated_at timestamptz not null default now());
+create function public.sb_super() returns boolean language sql stable security definer set search_path='' as $$select exists(select 1 from public.sb_staff where user_id=auth.uid() and scope='*')$$;
+create function public.sb_manage(n text) returns boolean language sql stable security definer set search_path='' as $$select exists(select 1 from public.sb_staff where user_id=auth.uid() and scope in ('*',n))$$;
+create function public.sb_assign(p_email text,p_network text,p_allow boolean) returns void language plpgsql security definer set search_path='' as $$declare u uuid; begin if not public.sb_super() then raise exception 'Forbidden' using errcode='42501'; end if; if not exists(select 1 from public.sb_networks where id=p_network) then raise exception 'Unknown network'; end if; select id into u from auth.users where lower(email)=lower(trim(p_email)); if u is null then raise exception 'Create app account first'; end if; if p_allow then insert into public.sb_staff values(u,p_network) on conflict do nothing; else delete from public.sb_staff where user_id=u and scope=p_network; end if; end$$;
+revoke all on function public.sb_super(),public.sb_manage(text),public.sb_assign(text,text,boolean) from public,anon,authenticated;
+grant execute on function public.sb_super(),public.sb_manage(text),public.sb_assign(text,text,boolean) to authenticated;
+alter table public.sb_networks enable row level security; alter table public.sb_branches enable row level security; alter table public.sb_hours enable row level security; alter table public.sb_menus enable row level security; alter table public.sb_staff enable row level security;
+revoke all on public.sb_networks,public.sb_branches,public.sb_hours,public.sb_menus,public.sb_staff from anon,authenticated;
+grant select on public.sb_networks,public.sb_branches,public.sb_hours,public.sb_menus to anon,authenticated;
+grant insert,update on public.sb_networks,public.sb_branches,public.sb_hours,public.sb_menus to authenticated;
+grant select on public.sb_staff to authenticated;
+create policy sb_read_networks on public.sb_networks for select to anon,authenticated using(true);
+create policy sb_read_branches on public.sb_branches for select to anon,authenticated using(true);
+create policy sb_read_hours on public.sb_hours for select to anon,authenticated using(true);
+create policy sb_read_menus on public.sb_menus for select to anon,authenticated using(true);
+create policy sb_own_roles on public.sb_staff for select to authenticated using(user_id=auth.uid());
+create policy sb_admin_networks on public.sb_networks for all to authenticated using(public.sb_super()) with check(public.sb_super());
+create policy sb_admin_branches on public.sb_branches for all to authenticated using(public.sb_super()) with check(public.sb_super());
+create policy sb_manage_hours on public.sb_hours for all to authenticated using(public.sb_manage(network_id)) with check(public.sb_manage(network_id));
+create policy sb_manage_menus on public.sb_menus for all to authenticated using(public.sb_manage(network_id)) with check(public.sb_manage(network_id));
+insert into public.sb_networks values ('ayu','Ayu'),('master','Master'),('espressoday','Espressoday'),('slon','Slon'),('zebra','Zebra'),('dodo-pizza','Dodo Pizza'),('zerno','Зерно');
+commit;

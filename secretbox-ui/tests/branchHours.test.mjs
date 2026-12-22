@@ -19,3 +19,12 @@ test('local weekly edits are scoped to branch, and closed days stay closed', () 
     assert.equal(mod.display({...branch,id:'another'}), '07:00–00:00 (default)');
   } finally { delete globalThis.localStorage; }
 });
+
+test('authoritative schedule wins even in a returning demo browser', () => {
+  globalThis.localStorage = {getItem:()=>JSON.stringify({status:'inactive',days:Array.from({length:7},()=>({mode:'hours',start:'07:00',end:'00:00'}))})};
+  try {
+    const published={...branch,network_id:'master',schedule:{status:'active',days:Array.from({length:7},()=>({mode:'hours',start:'09:00',end:'22:00'}))}};
+    assert.equal(mod.display(published, 'ru'), '09:00–22:00');
+    assert.equal(mod.display({...published,schedule:null}, 'ru'), '07:00–00:00 (по умолчанию)');
+  } finally { delete globalThis.localStorage; }
+});

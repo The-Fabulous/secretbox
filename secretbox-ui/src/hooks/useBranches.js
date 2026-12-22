@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { api } from '../api';
+import { loadPublic } from '../published';
 import seed from '../../../backend/branches_seed.json';
 
 // GeoJSON из API -> плоский список. Координаты в GeoJSON идут как [lon, lat].
@@ -21,12 +22,7 @@ export default function useBranches() {
 
   const reload = useCallback(() => {
     let cancelled = false;
-    api.get('/api/branches', { timeout: 8000 })
-      .then(({ data }) => {
-        const loaded = fromGeoJson(data);
-        if (!cancelled && loaded.length) setBranches(loaded);
-      })
-      .catch(() => {});
+    loadPublic().then(data=>{if(data&&!cancelled)setBranches(data.branches); else if(!data) return api.get('/api/branches',{timeout:8000}).then(({data})=>{const b=fromGeoJson(data);if(!cancelled&&b.length)setBranches(b)});}).catch(()=>{});
     return () => { cancelled = true; };
   }, []);
 

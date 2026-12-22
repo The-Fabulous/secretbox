@@ -43,7 +43,7 @@ export default function App() {
     <div className="app-shell">
       <Topbar {...workspace} />
       <main className="dashboard">
-        {workspace.isGuest && <p className="notice guest-notice" role="status">{workspace.isCustomer ? 'Personal account' : 'Guest mode'} · Saved menus included with this version of SecretBox. Prices may have changed. Editing and team chat require team access.</p>}
+        {workspace.isGuest && <p className="notice guest-notice" role="status">{workspace.isCustomer ? 'Personal account' : 'Guest mode'} · Browse cafe menus and prices. Published changes are loaded from SecretBox; local snapshots are used if unavailable.</p>}
         <Overview {...workspace} />
         <Navigation {...workspace} />
         <div className="view-stage">
