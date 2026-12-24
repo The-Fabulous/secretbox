@@ -16,6 +16,7 @@ import { fromLonLat } from 'ol/proj.js';
 import { shopColor, withAlpha } from '../shopColors';
 import { display } from '../utils/branchHours';
 import { branchMenuUrl } from '../utils/branchMenuUrl';
+import { DOOM_KFC, DOOM_COLOR, isDoomPoint, specialMapUrl } from '../utils/specialMapPoints';
 import 'ol/ol.css';
 
 const styleCache = new Map();
@@ -23,6 +24,39 @@ const styleCache = new Map();
 function pinStyles(feature) {
   const shop = String(feature.get('shop'));
   const hover = Boolean(feature.get('hover') || feature.get('selected'));
+  if (isDoomPoint(String(feature.getId()))) {
+    const key = `doom|${hover}`;
+    if (!styleCache.has(key)) {
+      const scale = hover ? 1.12 : 1;
+      const ring = (radius, color, border, width, zIndex) => new Style({
+        zIndex,
+        image: new CircleStyle({
+          radius: radius * scale,
+          fill: new Fill({ color }),
+          stroke: new Stroke({ color: border, width }),
+        }),
+      });
+      styleCache.set(key, [
+        ring(34, 'rgba(78, 255, 0, 0.10)', 'rgba(96, 255, 0, 0.22)', 1, 30),
+        ring(26, 'rgba(80, 255, 0, 0.20)', 'rgba(96, 255, 0, 0.40)', 2, 31),
+        ring(19, 'rgba(45, 215, 0, 0.48)', '#75ed29', 2, 32),
+        new Style({
+          zIndex: 33,
+          image: new CircleStyle({
+            radius: 14 * scale,
+            fill: new Fill({ color: '#122b10' }),
+            stroke: new Stroke({ color: '#a9ff49', width: 3 }),
+          }),
+          text: new Text({
+            text: 'KFC',
+            fill: new Fill({ color: '#c6ff91' }),
+            font: '900 9px Arial, sans-serif',
+          }),
+        }),
+      ]);
+    }
+    return styleCache.get(key);
+  }
   const key = `${shop}|${hover}`;
   if (!styleCache.has(key)) {
     const color = shopColor(shop);
@@ -96,7 +130,14 @@ export default function BranchMap({ branches }) {
       }),
     });
 
-    const hit = (pixel) => map.forEachFeatureAtPixel(pixel, (feature) => feature, { hitTolerance: 4 });
+    const hit = (pixel) => map.forEachFeatureAtPixel(pixel, (feature) => {
+      // The decorative glow must not steal clicks from neighbouring cafe pins.
+      if (isDoomPoint(String(feature.getId()))) {
+        const center = map.getPixelFromCoordinate(feature.getGeometry().getCoordinates());
+        if (!center || Math.hypot(pixel[0] - center[0], pixel[1] - center[1]) > 19) return undefined;
+      }
+      return feature;
+    }, { hitTolerance: 4 });
     let selected = null;
     let hovered = null;
     const setHover = (feature) => {
@@ -115,9 +156,9 @@ export default function BranchMap({ branches }) {
       row.className = 'map-tip-shop';
       const dot = document.createElement('i');
       dot.className = 'legend-dot';
-      dot.style.background = shopColor(feature.get('shop'));
+      dot.style.background = isDoomPoint(String(feature.getId())) ? DOOM_COLOR : shopColor(feature.get('shop'));
       const name = document.createElement('strong');
-      name.textContent = feature.get('shop');
+      name.textContent = isDoomPoint(String(feature.getId())) ? DOOM_KFC.title : feature.get('shop');
       row.append(dot, name);
       const address = document.createElement('span');
       address.className = 'map-tip-address';
@@ -190,7 +231,7 @@ export default function BranchMap({ branches }) {
     map.on('singleclick', (event) => {
       const feature = hit(event.pixel);
       if (!feature) { closePopup(); return; }
-      const href = branchMenuUrl({
+      const href = specialMapUrl(String(feature.getId())) || branchMenuUrl({
         id: String(feature.getId()),
         shop: feature.get('shop'),
         network_id: feature.get('network_id'),
@@ -207,5 +248,5 @@ export default function BranchMap({ branches }) {
     return () => { element.removeEventListener('keydown', onKeyDown); map.dispose(); };
   }, [branches]);
 
-  return <div ref={target} className="branch-map" tabIndex={0} role="region" aria-label="Map of cafe branches. Select a marker to open its menu or use the branch list with the keyboard." />;
+  return <div ref={target} className="branch-map" tabIndex={0} role="region" aria-label="Map of cafe branches and special locations. Select a marker to open its menu or use the list with the keyboard." />;
 }

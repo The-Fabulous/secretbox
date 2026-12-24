@@ -2033,3 +2033,14 @@ a.button { text-decoration: none; }
 .map-branch-question { margin: 8px 0; font-size: 13px; font-weight: 700; }
 .map-branch-actions { display: flex; gap: 5px; flex-wrap: wrap; }
 .map-branch-actions .button { min-height: 34px; padding: 0 9px; font-size: 12px; text-decoration: none; }
+
+/* Doctor Doom: special map venue, independent of the cafe catalogue. */
+.doom-branch {
+  color: #173c0a;
+  border: 1px solid #83ce43;
+  box-shadow: inset 0 0 14px rgba(120, 240, 43, .18), 0 0 12px rgba(120, 240, 43, .32);
+  background: linear-gradient(115deg, #efffcf, #f9fff2);
+}
+.doom-branch:hover { background: #e1ffb2; box-shadow: 0 0 16px rgba(120,240,43,.48); }
+.doom-branch .legend-dot, .doom-legend .legend-dot { box-shadow: 0 0 9px #61e000; }
+.doom-legend[aria-pressed="true"] { border-color: #79ef2b; }

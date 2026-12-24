@@ -1,3 +1,5 @@
+import { specialMapUrl } from './specialMapPoints.js';
+
 // Shared network IDs match SecretBox Menus; older static tabs use aliases.
 const MENU_TABS = new Map([
   ['ayu', 'ayu_menu'],
@@ -25,5 +27,5 @@ export function branchMenuUrl(branch) {
 }
 
 export function branchMapHref(branch) {
-  return branchMenuUrl(branch) || `#/branch/${encodeURIComponent(branch.id)}`;
+  return specialMapUrl(branch.id) || branchMenuUrl(branch) || `#/branch/${encodeURIComponent(branch.id)}`;
 }

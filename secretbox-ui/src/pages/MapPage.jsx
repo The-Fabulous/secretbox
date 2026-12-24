@@ -5,6 +5,7 @@ import { cityLabel } from '../hooks/useBranches';
 import { defaultHours, display, parseDaily } from '../utils/branchHours';
 import { shopColor } from '../shopColors';
 import { branchMapHref } from '../utils/branchMenuUrl';
+import { DOOM_KFC, DOOM_COLOR, appendMapPoints, isDoomPoint } from '../utils/specialMapPoints';
 
 export default function MapPage({ shops, branches: allBranches, mapCity, setMapCity, token, reloadBranches }) {
   const [shop, setShop] = useState(shops[0] || '');
@@ -17,14 +18,15 @@ export default function MapPage({ shops, branches: allBranches, mapCity, setMapC
   const cities = useMemo(() => [...new Set(allBranches.map((branch) => branch.city))], [allBranches]);
   // Показываем только кофейни, которые есть на сайте.
   const branches = useMemo(
-    () => allBranches.filter((branch) => branch.city === mapCity && shops.includes(branch.shop)),
+    () => appendMapPoints(allBranches.filter((branch) => branch.city === mapCity && shops.includes(branch.shop)), mapCity),
     [allBranches, shops, mapCity],
   );
   const visibleBranches = useMemo(
     () => branches.filter((branch) => !hiddenShops.has(branch.shop)),
     [branches, hiddenShops],
   );
-  const missing = shops.filter((name) => !branches.some((branch) => branch.shop === name));
+  const missing = shops.filter((name) => !branches.some((branch) => branch.shop === name && !isDoomPoint(branch.id)));
+  const mapShops = mapCity === DOOM_KFC.city ? [...new Set([...shops, DOOM_KFC.shop])] : shops;
 
   function toggleShop(name) {
     setHiddenShops((current) => {
@@ -66,7 +68,7 @@ export default function MapPage({ shops, branches: allBranches, mapCity, setMapC
           <p className="eyebrow">FIND A CUP</p>
           <h2>Cafe map</h2>
           <p className="panel-description">
-            {branches.length} branches in {cityLabel(mapCity)}. Pick a marker or an address to open its menu in SecretBox Menus.
+            {branches.length} locations in {cityLabel(mapCity)}. Pick a marker or an address to open its menu. KFC opens Wolt.
           </p>
         </div>
       </div>
@@ -86,19 +88,19 @@ export default function MapPage({ shops, branches: allBranches, mapCity, setMapC
         </div>
       )}
       <div className="map-legend" role="group" aria-label="Filter by cafe">
-        {shops.map((name) => {
+        {mapShops.map((name) => {
           const count = branches.filter((branch) => branch.shop === name).length;
           const shown = !hiddenShops.has(name);
           return (
             <button
               type="button"
               key={name}
-              className="legend-chip"
+              className={name === DOOM_KFC.shop ? "legend-chip doom-legend" : "legend-chip"}
               aria-pressed={shown}
               onClick={() => toggleShop(name)}
               title={shown ? `Hide ${name}` : `Show ${name}`}
             >
-              <i className="legend-dot" style={{ background: shopColor(name) }} />
+              <i className="legend-dot" style={{ background: name === DOOM_KFC.shop ? DOOM_COLOR : shopColor(name) }} />
               {name}
               <span className="legend-count">{count}</span>
             </button>
@@ -109,13 +111,13 @@ export default function MapPage({ shops, branches: allBranches, mapCity, setMapC
         <aside className="branch-list">
           <p className="section-label">BRANCHES <span>{visibleBranches.length}</span></p>
           {visibleBranches.map((branch) => (
-            <a className="branch-link" key={branch.id} href={branchMapHref(branch)}>
+            <a className={isDoomPoint(branch.id) ? "branch-link doom-branch" : "branch-link"} key={branch.id} href={branchMapHref(branch)}>
               <strong>
-                <i className="legend-dot" style={{ background: shopColor(branch.shop) }} />
-                {branch.shop}
+                <i className="legend-dot" style={{ background: isDoomPoint(branch.id) ? DOOM_COLOR : shopColor(branch.shop) }} />
+                {isDoomPoint(branch.id) ? DOOM_KFC.title : branch.shop}
               </strong>
               <small>{branch.address}</small>
-              <small>{display(branch, navigator.language.startsWith('ru') ? 'ru' : 'en')}</small>
+              <small>{isDoomPoint(branch.id) ? 'Wolt ↗' : display(branch, navigator.language.startsWith('ru') ? 'ru' : 'en')}</small>
             </a>
           ))}
           {missing.length > 0 && <p className="empty-note">No address added yet: {missing.join(', ')}</p>}
