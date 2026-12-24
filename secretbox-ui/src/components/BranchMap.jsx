@@ -61,6 +61,7 @@ export default function BranchMap({ branches }) {
       const feature = new Feature({
         geometry: new Point(fromLonLat([branch.lon, branch.lat])),
         shop: branch.shop,
+        network_id: branch.network_id,
         address: branch.address,
         hours: branch.hours,
       });
@@ -150,7 +151,7 @@ export default function BranchMap({ branches }) {
       tipOverlay.setPosition(undefined);
       const id = String(feature.getId());
       const shop = feature.get('shop');
-      const link = branchMenuUrl({ shop, id });
+      const link = branchMenuUrl({ shop, id, network_id: feature.get('network_id') });
       const close = text('button', 'map-branch-close', '×');
       close.type = 'button';
       close.setAttribute('aria-label', copy.close);
@@ -188,8 +189,14 @@ export default function BranchMap({ branches }) {
     element.addEventListener('keydown', onKeyDown);
     map.on('singleclick', (event) => {
       const feature = hit(event.pixel);
-      if (feature) showPopup(feature);
-      else closePopup();
+      if (!feature) { closePopup(); return; }
+      const href = branchMenuUrl({
+        id: String(feature.getId()),
+        shop: feature.get('shop'),
+        network_id: feature.get('network_id'),
+      });
+      if (href) window.location.assign(href);
+      else showPopup(feature);
     });
 
     map.updateSize();
@@ -200,5 +207,5 @@ export default function BranchMap({ branches }) {
     return () => { element.removeEventListener('keydown', onKeyDown); map.dispose(); };
   }, [branches]);
 
-  return <div ref={target} className="branch-map" tabIndex={0} role="region" aria-label="Map of cafe branches. Use the list to open a branch with the keyboard." />;
+  return <div ref={target} className="branch-map" tabIndex={0} role="region" aria-label="Map of cafe branches. Select a marker to open its menu or use the branch list with the keyboard." />;
 }

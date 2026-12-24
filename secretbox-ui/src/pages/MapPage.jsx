@@ -4,6 +4,7 @@ import { api, authConfig } from '../api';
 import { cityLabel } from '../hooks/useBranches';
 import { defaultHours, display, parseDaily } from '../utils/branchHours';
 import { shopColor } from '../shopColors';
+import { branchMapHref } from '../utils/branchMenuUrl';
 
 export default function MapPage({ shops, branches: allBranches, mapCity, setMapCity, token, reloadBranches }) {
   const [shop, setShop] = useState(shops[0] || '');
@@ -65,7 +66,7 @@ export default function MapPage({ shops, branches: allBranches, mapCity, setMapC
           <p className="eyebrow">FIND A CUP</p>
           <h2>Cafe map</h2>
           <p className="panel-description">
-            {branches.length} branches in {cityLabel(mapCity)}. Pick a marker or an address to open the branch page.
+            {branches.length} branches in {cityLabel(mapCity)}. Pick a marker or an address to open its menu in SecretBox Menus.
           </p>
         </div>
       </div>
@@ -108,7 +109,7 @@ export default function MapPage({ shops, branches: allBranches, mapCity, setMapC
         <aside className="branch-list">
           <p className="section-label">BRANCHES <span>{visibleBranches.length}</span></p>
           {visibleBranches.map((branch) => (
-            <a className="branch-link" key={branch.id} href={`#/branch/${branch.id}`}>
+            <a className="branch-link" key={branch.id} href={branchMapHref(branch)}>
               <strong>
                 <i className="legend-dot" style={{ background: shopColor(branch.shop) }} />
                 {branch.shop}
