@@ -1,3 +1,13 @@
+function normalizeSearch(value) {
+  return String(value ?? '').normalize('NFC').toLowerCase().replace(/ё/g, 'е').replace(/[^\p{L}\p{N}]/gu, '');
+}
+
+// Search existing comparison rows, without changing how menu items are matched.
+export function filterComparisonRows(rows, query) {
+  const needle = normalizeSearch(query);
+  return needle ? rows.filter((row) => normalizeSearch(row['Напиток']).includes(needle)) : rows;
+}
+
 export function compareMenus(menus) {
   const groups = new Map();
   for (const [shop, menu] of Object.entries(menus)) {

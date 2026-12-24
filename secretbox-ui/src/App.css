@@ -879,6 +879,12 @@ button {
   animation: spin 700ms linear infinite;
 }
 
+.comparison-toolbar .search-field {
+  width: 100%;
+  max-width: 320px;
+  box-sizing: border-box;
+}
+
 .analytics-table {
   min-width: 720px;
 }
