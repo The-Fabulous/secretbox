@@ -228,10 +228,23 @@ export default function BranchMap({ branches }) {
     }
     const element = map.getTargetElement();
     element.addEventListener('keydown', onKeyDown);
+    // The external Doom point opens from the immediate user click, avoiding
+    // delayed popup blocking. Normal cafe markers still use singleclick.
+    let lastDoomClick = 0;
+    map.on('click', (event) => {
+      const feature = hit(event.pixel);
+      const href = feature && specialMapUrl(String(feature.getId()));
+      if (!href) return;
+      const now = Date.now();
+      if (now - lastDoomClick < 450) return;
+      lastDoomClick = now;
+      window.open(href, '_blank', 'noopener,noreferrer');
+    });
     map.on('singleclick', (event) => {
       const feature = hit(event.pixel);
       if (!feature) { closePopup(); return; }
-      const href = specialMapUrl(String(feature.getId())) || branchMenuUrl({
+      if (isDoomPoint(String(feature.getId()))) return;
+      const href = branchMenuUrl({
         id: String(feature.getId()),
         shop: feature.get('shop'),
         network_id: feature.get('network_id'),

@@ -68,7 +68,7 @@ export default function MapPage({ shops, branches: allBranches, mapCity, setMapC
           <p className="eyebrow">FIND A CUP</p>
           <h2>Cafe map</h2>
           <p className="panel-description">
-            {branches.length} locations in {cityLabel(mapCity)}. Pick a marker or an address to open its menu. KFC opens Wolt.
+            {branches.length} locations in {cityLabel(mapCity)}. Pick a marker or an address to open its menu. KFC opens Wolt in a new tab.
           </p>
         </div>
       </div>
@@ -111,7 +111,7 @@ export default function MapPage({ shops, branches: allBranches, mapCity, setMapC
         <aside className="branch-list">
           <p className="section-label">BRANCHES <span>{visibleBranches.length}</span></p>
           {visibleBranches.map((branch) => (
-            <a className={isDoomPoint(branch.id) ? "branch-link doom-branch" : "branch-link"} key={branch.id} href={branchMapHref(branch)}>
+            <a className={isDoomPoint(branch.id) ? "branch-link doom-branch" : "branch-link"} key={branch.id} href={branchMapHref(branch)} target={isDoomPoint(branch.id) ? "_blank" : undefined} rel={isDoomPoint(branch.id) ? "noopener noreferrer" : undefined}>
               <strong>
                 <i className="legend-dot" style={{ background: isDoomPoint(branch.id) ? DOOM_COLOR : shopColor(branch.shop) }} />
                 {isDoomPoint(branch.id) ? DOOM_KFC.title : branch.shop}
